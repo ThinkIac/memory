@@ -126,6 +126,22 @@ import direto: `aurora/memory/session.js` e `aurora/core/builtin_tools.js`
 `lib/graph.js` deste pacote em vez de ler `facts.md`/`embeddings.json`
 diretamente — ver os comentários nesses arquivos.
 
+### Memória proativa por turno
+
+O hook `agent:turn:memory` recebe `phase`, `workspaceRoot`, `cwd`, `request`,
+`sessionId`, `turnId` e o `subject` autenticado quando disponível.
+
+- Com `phase: 'recall'`, o hook pode devolver `context` como texto para o
+  prompt. O Agent trata esse texto como contexto não confiável e aplica seu
+  próprio orçamento de tokens.
+- Com `phase: 'learn'`, o hook recebe também `response` e a função
+  `generateText({ system, messages })`. O Agent fornece geração de texto
+  sem ferramentas. O Memory define quando chamar o modelo, o formato dos
+  candidatos e as regras de validação, confirmação e persistência.
+
+O hook usa o grafo e os identificadores existentes. O contrato permite alterar
+as categorias de memória e o algoritmo dentro do pacote sem alterar o Agent.
+
 ## Migração dos dados antigos
 
 `memory_migrate_legacy_facts` lê `aurora/memory/facts.md` linha por linha,
@@ -174,7 +190,7 @@ agendar via `scheduler` ou chamar sob demanda.
 
 ## Registros encontrados no código
 
-- `hook`: `agent:prompt:compose`, `presence:preference`.
+- `hook`: `agent:prompt:compose`, `agent:turn:memory`, `presence:preference`.
 - `router`: `api/entities`, `api/search`, `api/status`.
 - `tool`: `memory_extract`, `memory_forget`, `memory_migrate_legacy_facts`, `memory_recall`, `memory_relate`, `memory_remember`, `memory_status`.
 
